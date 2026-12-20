@@ -1,0 +1,10 @@
+import { add, pi as PI, double, makeCounter, greet } from "./math.tsumu"
+import * as math from "./math.tsumu"
+import { value } from "./once.tsumu"
+import { fromB } from "./uses_once.tsumu"
+
+print(PI, add(2, 3), double(21), math.add(10, 20), math.pi)
+print(greet("Aki"), greet)
+let c = makeCounter()
+print(c(), c(), c())
+print(value, fromB)

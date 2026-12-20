@@ -1,0 +1,24 @@
+// MCP 連携の例。examples/mcp_math_server.mjs を MCP サーバーとして使う。
+//
+// 実行例 (OpenAI / 互換 API):
+//   $env:TSUMU_API_KEY="sk-..."
+//   node bin/tsumu.ts --mcp=examples/mcp.json --approve-tools=mcp:math/add,mcp:math/multiply --allow-net=api.openai.com run examples/mcp_agent.tsumu
+//
+// 実行例 (Ollama):
+//   $env:TSUMU_BASE_URL="http://localhost:11434/v1"; $env:TSUMU_MODEL="llama3.2"
+//   node bin/tsumu.ts --mcp=examples/mcp.json --approve-tools=mcp:math/add,mcp:math/multiply --allow-net=localhost:11434 run examples/mcp_agent.tsumu
+//
+// 重要:
+// - --mcp=<file> が「この設定に書かれたサーバーを起動してよい」という実行者（オペレーター）の許可。
+// - MCP ツールは auto_tools では自動承認されない。--approve-tools=mcp:<server>/<tool> か対話承認が必要。
+
+let math = mcp.connect("math")
+print("MCP tools: {math.tools.map(fn(t) => t.name).join(', ')}")
+
+let helper = agent({
+  instructions: "You are a precise math assistant. Use the MCP tools for every calculation and never compute yourself.",
+  mcp: [math],
+  max_steps: 6
+})
+
+print(helper.run("What is (123 * 456) + 789?"))

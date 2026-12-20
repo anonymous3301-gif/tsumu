@@ -1,0 +1,16 @@
+// 集計結果を LLM に要約させるモジュール（ai.ask を使用）。
+// options は ai.ask にそのまま渡す（{} なら環境変数 TSUMU_* に従う）。
+
+export fn summarize_with_ai(report_text, options) {
+  let prompt = """
+あなたはデータアナリストです。次の売上集計レポートを読み、日本語で3行以内の要約を書いてください。
+- 1行目: 全体の傾向と最大のグループ
+- 2行目: 注目すべき点
+- 3行目: 次のアクションの提案
+数字はレポートの値をそのまま使ってください。
+
+レポート:
+{report_text}
+"""
+  return ai.ask(prompt, options)
+}

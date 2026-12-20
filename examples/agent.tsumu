@@ -1,0 +1,52 @@
+// AI エージェントの例（OpenAI 互換 API またはローカルの Ollama が必要です）
+//
+// 使い方 (PowerShell):
+//   OpenAI:
+//     $env:TSUMU_API_KEY="sk-..."; node bin/tsumu.ts --allow-net=api.openai.com run examples/agent.tsumu
+//   Ollama:
+//     $env:TSUMU_BASE_URL="http://localhost:11434/v1"; $env:TSUMU_MODEL="llama3.2"
+//     node bin/tsumu.ts --allow-net=localhost:11434 run examples/agent.tsumu
+//
+// セキュリティ: ネットワーク・ファイル・環境変数はデフォルト拒否。
+// この例のツールはローカル計算だけなので auto_tools に入れて承認を省略している。
+// agent の設定マップからも渡せる: {model: "...", base_url: "...", api_key: "..."}
+
+// ツールは普通の関数と同じように書く。「最初の文字列」が説明になる。
+// 引数の型は JSON Schema に変換され、モデルに提示される。
+tool word_count(text: string) {
+  "Count the words and characters in a piece of text."
+  let words = text.split()
+  return {words: words.length, characters: text.length}
+}
+
+tool city_population(city: string) {
+  "Look up the approximate population of a city (demo data)."
+  let table = {
+    tokyo: {country: "Japan", population: 13960000},
+    osaka: {country: "Japan", population: 2750000},
+    kyoto: {country: "Japan", population: 1460000}
+  }
+  let key = city.trim().lower()
+  let row = table[key]
+  if row == null {
+    return {error: "unknown city: " + city}
+  }
+  return {city: key, country: row.country, population: row.population}
+}
+
+let assistant = agent({
+  instructions: """
+あなたは簡潔で正確なアシスタントです。
+正確な計算やデータが必要なときは必ずツールを使ってください。
+最終回答は短く、日本語で答えてください。
+""",
+  tools: [word_count, city_population],
+  // 承認なしで実行してよいツール（副作用のない計算ツールだけを列挙する）。
+  // それ以外のツールは実行者が承認するまで実行されない。
+  auto_tools: [word_count, city_population],
+  max_steps: 6
+})
+
+let question = "「Tsumu makes AI agents easy to build」は何語で、東京の人口はだいたいいくつ？"
+let answer = assistant.run(question)
+print(answer)

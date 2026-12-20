@@ -1,0 +1,35 @@
+// CSV 集計＋LLM 要約 CLI
+//
+// 実行例:
+//   node bin/tsumu.ts --allow-read=examples/csv_report/sales.csv run examples/csv_report/main.tsumu examples/csv_report/sales.csv
+//   node bin/tsumu.ts --allow-read=examples/csv_report/sales.csv --allow-net=api.openai.com run examples/csv_report/main.tsumu examples/csv_report/sales.csv --ai
+//   （Ollama の場合は --allow-net=localhost:11434 と TSUMU_BASE_URL / TSUMU_MODEL を設定）
+//
+// import はエントリーディレクトリ（examples/csv_report）内なので --allow-read は不要。
+// CSV ファイルの読み込み（file.read）と AI 通信（ai.ask）には許可が必要。
+
+import { parse_csv, summarize, format_report } from "./csv.tsumu"
+import { summarize_with_ai } from "./ai_summary.tsumu"
+
+fn main() {
+  let args = argv
+  if args.length == 0 {
+    print("usage: tsumu run examples/csv_report/main.tsumu <sales.csv> [--ai]")
+    return
+  }
+  let csv_path = args[0]
+  let use_ai = args.length > 1 and args[1] == "--ai"
+
+  let rows = parse_csv(file.read(csv_path))
+  let report = summarize(rows, "region", "amount")
+  let report_text = format_report("region", "amount", rows.length, report)
+  print(report_text)
+
+  if use_ai {
+    print("")
+    print("AI summary:")
+    print(summarize_with_ai(report_text, {}))
+  }
+}
+
+main()

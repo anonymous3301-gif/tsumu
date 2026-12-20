@@ -1,0 +1,45 @@
+// Tsumu パイプライン例 — 注文データを集計する
+// 実行: tsumu examples/pipeline.tsumu
+
+let orders = [
+  {customer: "Aki", product: "keyboard", price: 12800, qty: 1},
+  {customer: "Aki", product: "mouse", price: 3200, qty: 2},
+  {customer: "Bo", product: "monitor", price: 29800, qty: 1},
+  {customer: "Bo", product: "mouse", price: 3200, qty: 1},
+  {customer: "Cy", product: "keyboard", price: 12800, qty: 2},
+  {customer: "Cy", product: "hub", price: 4800, qty: 1},
+]
+
+// 顧客ごとの合計金額を集計する
+let totals = orders
+  |> map(fn(o) => {customer: o.customer, amount: o.price * o.qty})
+  |> reduce({}, fn(acc, row) {
+       acc[row.customer] = (acc[row.customer] ?? 0) + row.amount
+       return acc
+     })
+
+// 金額の多い順に並べる
+let ranked = totals.entries()
+  |> map(fn(pair) => ({name: pair[0], amount: pair[1]}))
+  |> sort(fn(a, b) => b.amount - a.amount)
+
+print("ranked customers:")
+for i, row in ranked {
+  print("{i + 1}. {row.name}: {row.amount}")
+}
+
+// 商品ごとの販売個数
+let productCounts = orders
+  |> reduce({}, fn(counts, o) {
+       counts[o.product] = (counts[o.product] ?? 0) + o.qty
+       return counts
+     })
+
+print("")
+print("products sold:")
+for name, count in productCounts {
+  print("  {name} x{count}")
+}
+
+let grand = ranked |> map(fn(r) => r.amount) |> sum()
+print("grand total: {grand}")

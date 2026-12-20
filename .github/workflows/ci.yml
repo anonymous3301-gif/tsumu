@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node dist/bin/tsumu.js --version
+      - run: node dist/bin/tsumu.js run examples/tour.tsumu
+      - run: node bin/tsumu.ts --allow-read=examples/csv_report/sales.csv run examples/csv_report/main.tsumu examples/csv_report/sales.csv
+      - run: node dist/bin/tsumu.js --allow-read=examples/csv_report/sales.csv run examples/csv_report/main.tsumu examples/csv_report/sales.csv
+
+  compat-node20:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node dist/bin/tsumu.js --version
+      - run: node dist/bin/tsumu.js run examples/tour.tsumu
+      - run: node dist/bin/tsumu.js --allow-read=examples/csv_report/sales.csv run examples/csv_report/main.tsumu examples/csv_report/sales.csv

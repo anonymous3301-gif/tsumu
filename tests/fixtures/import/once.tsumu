@@ -1,0 +1,2 @@
+print("once init")
+export let value = 1

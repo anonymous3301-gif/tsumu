@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "math": {
+      "command": "node",
+      "args": ["examples/mcp_math_server.mjs"],
+      "timeout_ms": 10000,
+      "startup_timeout_ms": 5000
+    }
+  }
+}

@@ -1,0 +1,56 @@
+// Tsumu ツアー — 実行: tsumu examples/tour.tsumu
+
+// --- 1. 変数と文字列補間 ---
+let name = "Tsumu"
+let version = 0.1
+print("こんにちは、{name} v{version}!")
+
+// --- 2. 関数とクロージャ ---
+fn fib(n) {
+  if n <= 1 { return n }
+  return fib(n - 1) + fib(n - 2)
+}
+let double = fn(x) => x * 2
+print("fib(10) = {fib(10)}, double(21) = {double(21)}")
+
+// --- 3. 制御構文 ---
+let even = []
+for i, n in range(1, 11) {
+  if n % 2 != 0 { continue }
+  even.push(n)
+}
+print("even: {even}")
+
+// --- 4. リスト・マップ・メソッド ---
+let user = {name: "Aki", roles: ["admin", "editor"], active: true}
+print("{user.name} has {user.roles.length} roles: {user.roles.join(', ')}")
+let tags = {a: 1, b: 2}
+tags.c = 3
+for k, v in tags { print("  {k} = {v}") }
+
+// --- 5. パイプライン ---
+let total = range(1, 11)
+  |> filter(fn(n) => n % 2 == 0)
+  |> map(fn(n) => n * n)
+  |> sum()
+print("sum of squares of even numbers 1..10 = {total}")
+
+// --- 6. エラー処理 ---
+try {
+  let _ = 1 / 0
+} catch e {
+  print("caught: {e.message}")
+}
+
+// --- 7. JSON ---
+let data = json.parse('{"lang": "Tsumu", "features": ["tools", "agents"]}')
+print("json: {data.lang} / {data.features.join('+')}")
+
+// --- 8. ツール（関数と同じように呼べる） ---
+tool add(a: number, b: number) {
+  "Add two numbers and return the sum."
+  return a + b
+}
+print("tool ready: {add.name} -> add(3, 4) = {add(3, 4)}")
+
+print("ツアー終了！")

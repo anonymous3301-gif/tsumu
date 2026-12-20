@@ -1,0 +1,86 @@
+// CSV の解析と集計を行う小さなライブラリ。
+// ダブルクォートで囲まれたフィールド（カンマや "" エスケープを含む）に対応。
+
+fn parse_line(line) {
+  let fields = []
+  let cur = ""
+  let in_quotes = false
+  let chars = line.chars()
+  let i = 0
+  while i < chars.length {
+    let ch = chars[i]
+    if in_quotes {
+      if ch == '"' {
+        if i + 1 < chars.length and chars[i + 1] == '"' {
+          cur += '"'
+          i += 1
+        } else {
+          in_quotes = false
+        }
+      } else {
+        cur += ch
+      }
+    } else if ch == '"' {
+      in_quotes = true
+    } else if ch == "," {
+      fields.push(cur)
+      cur = ""
+    } else {
+      cur += ch
+    }
+    i += 1
+  }
+  fields.push(cur)
+  return fields
+}
+
+export fn parse_csv(text) {
+  let lines = text.lines().filter(fn(l) => l.trim() != "")
+  if lines.length == 0 {
+    return []
+  }
+  let headers = parse_line(lines[0]).map(fn(h) => h.trim())
+  let rows = []
+  for i in range(1, lines.length) {
+    let cells = parse_line(lines[i])
+    let row = {}
+    for j, header in headers {
+      let value = ""
+      if j < cells.length {
+        value = cells[j].trim()
+      }
+      row[header] = value
+    }
+    rows.push(row)
+  }
+  return rows
+}
+
+export fn summarize(rows, group_col, value_col) {
+  let totals = {}
+  for row in rows {
+    let key = row[group_col]
+    let amount = num(row[value_col])
+    totals[key] = (totals[key] ?? 0) + amount
+  }
+  return totals.entries()
+    |> map(fn(pair) => ({group: pair[0], total: pair[1]}))
+    |> sort(fn(a, b) => b.total - a.total)
+}
+
+export fn grand_total(summary) {
+  let total = 0
+  for item in summary {
+    total += item.total
+  }
+  return total
+}
+
+export fn format_report(group_col, value_col, row_count, summary) {
+  let lines = ["rows: {row_count}", "by {group_col} ({value_col}):"]
+  for i, item in summary {
+    lines.push("{i + 1}. {item.group}: {item.total}")
+  }
+  lines.push("total: {grand_total(summary)}")
+  return lines.join("\n")
+}

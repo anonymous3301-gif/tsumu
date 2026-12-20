@@ -1,0 +1,2 @@
+import { a_value } from "./cycle_a.tsumu"
+export let b_value = 2

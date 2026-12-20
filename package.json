@@ -1,0 +1,50 @@
+{
+  "name": "tsumu-lang",
+  "version": "0.4.0",
+  "description": "Tsumu — an AI-native scripting language with built-in tools, agents, MCP, modules, and a default-deny capability sandbox.",
+  "license": "MIT",
+  "author": "Tsumu contributors",
+  "type": "module",
+  "keywords": [
+    "programming-language",
+    "interpreter",
+    "scripting",
+    "ai",
+    "agents",
+    "llm",
+    "mcp",
+    "tools",
+    "sandbox",
+    "typescript"
+  ],
+  "bin": {
+    "tsumu": "dist/bin/tsumu.js",
+    "tsumu-lang": "dist/bin/tsumu.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "CHANGELOG.md",
+    "docs/SECURITY.md",
+    "docs/LANGUAGE.md",
+    "docs/DESIGN.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "tsumu": "node bin/tsumu.ts",
+    "test": "node tests/run.ts",
+    "e2e": "node tests/e2e-real.ts",
+    "typecheck": "tsc --noEmit",
+    "tour": "node bin/tsumu.ts run examples/tour.tsumu",
+    "demo:csv": "node bin/tsumu.ts --allow-read=examples/csv_report/sales.csv run examples/csv_report/main.tsumu examples/csv_report/sales.csv",
+    "demo:mcp": "node bin/tsumu.ts --mcp=examples/mcp.json --approve-tools=mcp:math/add eval \"let m = mcp.connect('math'); print(m.call('add', {a: 2, b: 3}))\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
