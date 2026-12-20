@@ -36,7 +36,9 @@ print(helper.run("What is 2 + 3?"))
 Prebuilt JavaScript (`dist/`) runs on **Node.js 20+**. Running the TypeScript source directly needs **Node.js 23.6+** (24 recommended).
 
 ```powershell
-# From a checkout (works today)
+# From source (works today)
+git clone https://github.com/anonymous3301-gif/tsumu.git
+cd tsumu
 npm ci
 npm run build
 npm link                 # links the `tsumu` binary from dist/bin/tsumu.js
@@ -287,7 +289,7 @@ Not yet implemented / limits:
 - Real-LLM e2e has **not** been run in the development environment yet (no API key or Ollama model was available there). `tests/e2e-real.ts` is ready and skips cleanly without credentials; run it once with your own key or local model before relying on live-provider behavior. MCP+LLM e2e, MCP resources/prompts/sampling/elicitation/Streamable HTTP/OAuth, and MCP server generation are future work.
 - AI: no streaming, retry config, structured output, conversation persistence, context management, parallel tool execution (multiple calls in one message run sequentially), trace/eval tooling.
 - No regex, `finally`, default/variadic arguments, spread, `?.`, ternary, bitwise ops; no bytecode VM/JIT, WASM/JS target, native compilation; limited REPL history/completion/formatter/editor integration.
-- Name is provisional; trademark check pending. Package name is `tsumu-lang` (npm `tsumu` taken). Repository URL is not yet set.
+- Name is provisional; trademark check pending. Package name is `tsumu-lang` (npm `tsumu` taken).
 
 ## Roadmap
 

@@ -40,6 +40,8 @@ print(helper.run("What is 2 + 3?"))
 
 ```powershell
 # ソースからビルドして CLI を使う
+git clone https://github.com/anonymous3301-gif/tsumu.git
+cd tsumu
 npm.cmd ci
 npm.cmd run build
 npm.cmd link          # dist の bin をリンク（または npm.cmd pack してできる tgz を npm install -g）

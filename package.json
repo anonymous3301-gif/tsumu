@@ -4,6 +4,14 @@
   "description": "Tsumu — an AI-native scripting language with built-in tools, agents, MCP, modules, and a default-deny capability sandbox.",
   "license": "MIT",
   "author": "Tsumu contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anonymous3301-gif/tsumu.git"
+  },
+  "homepage": "https://github.com/anonymous3301-gif/tsumu#readme",
+  "bugs": {
+    "url": "https://github.com/anonymous3301-gif/tsumu/issues"
+  },
   "type": "module",
   "keywords": [
     "programming-language",
